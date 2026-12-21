@@ -16,7 +16,8 @@ https://yashjani99.github.io/wytness/ . To update it, push to `main`, then run "
 - Saved in Play Console as drafts on 21 December 2026: store text, icon, feature graphic, category, contact details and 8 of 10 App content forms. Still open: content ratings (terms), data safety (check and save), phone screenshots, the app file.
 - Text to paste is in `docs/play-listing.md`.
 - Start with **Internal testing**, not production. Some personal accounts must also run a closed test with several testers before launch; Play Console says if yours does.
-- When creating the app, choose to **use your own app signing key** and give Play the release key. Otherwise Google signs with a different key and the checker will not recognise the app.
+- **Signing: Google Play signs the Play version** (decided 21 December 2026). Its three keys (current, post-quantum, original) are in `checker/src/app-identity.json`; two are also registered in Google Cloud for Drive. Your own key signs uploads and any copy given out outside Play; those copies cannot be updated through Play.
+- Before launch: install from the internal test, record, and check that the checker says Untouched. This proves which key the phone reports.
 - Declarations needed: text messages, accessibility service, camera/microphone/location while recording, and data safety. Google may refuse the SMS permission; the app then falls back to you pressing send.
 
 ## 5. People

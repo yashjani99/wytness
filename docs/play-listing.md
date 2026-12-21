@@ -29,7 +29,7 @@ Wytness makes recordings tamper-evident. It can't prove that what was in front o
 # Form answers, in Play Console order
 
 **Create app:** Wytness · English (Canada) · App · Free. The two declarations (program policies, US export laws) are legal statements, so Yash ticks them.
-**Signing:** use your own key: `C:\Users\Owner\.wytness-release\release.jks`, alias `wytness`.
+**Signing:** let Google manage the app signing key; its fingerprints are already in the checker.
 **Graphics:** `docs/play/icon-512.png`, `docs/play/feature-1024x500.png`, plus at least 2 phone screenshots (still to take).
 **Category:** Tools.
 

@@ -75,3 +75,11 @@ test('strict JSON', () => {
   for (const b of ['{"a":1,"a":2}', '1.0', '01', '[1,]', '{} x', '"\u0001"', '', '1e3', '"\\ud800"', '-0', '['.repeat(5000)]) assert.throws(() => parse(b), undefined, b);
   const t = '{"__proto__":1,"a":["\\u0001\\n é"]}'; assert.equal(write(parse(t)), t);
 });
+
+test('the shipped app identity lists our own key and the three Google Play keys, apart from test builds', async () => {
+  const { policy } = await import('../src/policy.js');
+  const { release, development } = policy.app;
+  const play = ['bed08cc7105ae7e2a77d5092226f339c5a68199735fc98ebab243efc2d3d9b3a', '8a5afa659926f2e4df8ea17da7d82dc38b67e962fd31293d6304199f5025fbec', 'e2a34506d063dc58a9c169c1ed32643e4b1ccf22494a2b08e35e61fad3039516'];
+  assert.deepEqual(release, ['d6e8a46382fae9afd35fa721be3e14c0d91eaf2f95e5c6034dabb7a36c618473', ...play]);
+  assert.ok(development.every(d => !release.includes(d)));
+});
