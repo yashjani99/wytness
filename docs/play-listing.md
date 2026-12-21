@@ -25,3 +25,35 @@ Wytness makes recordings tamper-evident. It can't prove that what was in front o
 - Camera, microphone and location while recording: started by the user, with a visible notification.
 
 **Data safety form:** the developer receives no data. Read Google's definitions as you answer: uploads to the user's own Drive and texts to contacts are started by the user.
+
+# Form answers, in Play Console order
+
+**Create app:** Wytness · English (Canada) · App · Free. The two declarations (program policies, US export laws) are legal statements, so Yash ticks them.
+**Signing:** use your own key: `C:\Users\Owner\.wytness-release\release.jks`, alias `wytness`.
+**Graphics:** `docs/play/icon-512.png`, `docs/play/feature-1024x500.png`, plus at least 2 phone screenshots (still to take).
+**Category:** Tools.
+
+| Form | Answer |
+|---|---|
+| Privacy policy | https://yashjani99.github.io/wytness/privacy.html |
+| App access | All functions available without special access. No login. Google Drive is optional. |
+| Ads | No ads |
+| Content rating | Category: utility. No violence, sex, language, drugs or gambling in the app. Users can share recordings and location with contacts they choose; no public sharing or chat inside the app. |
+| Target audience | 18 and over |
+| News, government, financial, health | No to all |
+| Advertising ID | Not used |
+
+**Data safety (suggested, cautious answers; Yash confirms)**
+- Collects or shares data: Yes. Google counts data leaving the phone, even though it goes to the user's own Drive or contacts and never to the developer.
+- Types: precise and approximate location, videos, voice or sound recordings. Optional. Purpose: app functionality.
+- Shared: No, because each transfer is started by the user (Drive, texts). Check this against Google's wording.
+- All data encrypted in transit: No. Drive and timestamps are, but ordinary texts are not.
+- Account creation: none. Users delete data in the app and in their own Drive.
+
+**SMS permission:** SEND_SMS only. Choose the physical safety / emergency alerts exception. Core feature: Safety mode.
+
+**Accessibility:** not an accessibility tool. Purpose: app functionality. The app explains the use and asks for agreement before opening the setting.
+
+**Foreground services:** camera, microphone and location. "The user starts a video recording. It must continue when the screen locks, because stopping would lose evidence. A notification stays visible and the user can stop at any time."
+
+**Demo videos Google is likely to ask for (Yash films):** 1) agree to the volume shortcut, turn it on, press three times, recording starts; 2) start recording, lock the phone, show the notification, stop; 3) start Safety mode and show the text sent.
