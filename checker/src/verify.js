@@ -58,33 +58,34 @@ export async function verify(files, policy, { online = true, progress = () => {}
   for (let i = 0; i < count; i++) {
     progress(i, count);
     if (!files.has(base(i) + '.json')) { missing.add(i); prev = null; continue; }
-    let r; try { r = await record(files, base(i) + '.json'); } catch { problems.push(`Piece ${i}’s record is unreadable.`); bad.add(i); prev = null; continue; }
-    if (!(await check(r, 'chunk', `Piece ${i}’s record`))) bad.add(i);
-    if (r.m.get('chunk') !== i) { problems.push(`Piece ${i} is out of order.`); bad.add(i); }
-    if (prev !== null && r.m.get('prev') !== prev) { problems.push(`Piece ${i} does not follow the one before it.`); bad.add(i); }
+    let r; try { r = await record(files, base(i) + '.json'); } catch { problems.push(`Piece ${i + 1}’s record is unreadable.`); bad.add(i); prev = null; continue; }
+    if (!(await check(r, 'chunk', `Piece ${i + 1}’s record`))) bad.add(i);
+    if (r.m.get('chunk') !== i) { problems.push(`Piece ${i + 1} is out of order.`); bad.add(i); }
+    if (prev !== null && r.m.get('prev') !== prev) { problems.push(`Piece ${i + 1} does not follow the one before it.`); bad.add(i); }
     const video = files.get(base(i) + '.mp4');
     if (!video) missing.add(i);
-    else if (hex(await sha256(await video())) !== r.m.get('sha256')) { problems.push(`Piece ${i}’s video was changed.`); bad.add(i); }
+    else if (hex(await sha256(await video())) !== r.m.get('sha256')) { problems.push(`Piece ${i + 1}’s video was changed.`); bad.add(i); }
     const want = r.m.get('sensors_sha256');
     if (want !== undefined) {
       const s = files.get(base(i) + '.sensors.jsonl');
-      if (!s) { problems.push(`Piece ${i}’s sensor log is missing.`); missing.add(i); }
-      else if (hex(await sha256(await s())) !== want) { problems.push(`Piece ${i}’s sensor log was changed.`); bad.add(i); }
+      if (!s) { problems.push(`Piece ${i + 1}’s sensor log is missing.`); missing.add(i); }
+      else if (hex(await sha256(await s())) !== want) { problems.push(`Piece ${i + 1}’s sensor log was changed.`); bad.add(i); }
     }
     if (Number.isInteger(r.m.get('duration_ms'))) durationMs += r.m.get('duration_ms');
     gps ??= r.m.get('gps') ?? null;
     good.push([base(i), r]); prev = r.hash;
   }
-  for (const i of found) if (i >= count) { problems.push(`Piece ${i} was added after the end.`); bad.add(i); }
+  for (const i of found) if (i >= count) { problems.push(`Piece ${i + 1} was added after the end.`); bad.add(i); }
   if (endOk && prev !== null && end.m.get('prev') !== prev) { problems.push('The end record does not follow the last piece.'); tampered = true; }
   if (endOk) good.push(['end', end]);
 
   const files_ = tampered || bad.size ? 'tampered' : missing.size ? 'missing' : !endOk ? 'unfinished' : 'intact';
   let chain = []; try { chain = start.m.get('keys').get('attestation').map(unb64); } catch { /* reported as no proof */ }
   const origin = await checkOrigin(chain, ec, pq, policy);
-  const verdict = files_ === 'intact' ? (origin.proven ? 'untouched' : 'origin_unproven') : files_;
+  const verdict = files_ === 'intact' ? (origin.proven && !origin.development ? 'untouched' : 'origin_unproven') : files_;
+  const extra = [...files.keys()].filter(n => { const m = /^chunk-(\d{5})\.(mp4|sensors\.jsonl)$/.exec(n); return m && Number(m[1]) >= count; }).sort();
   return {
-    verdict, chunks: count, bad: [...bad].sort((a, b) => a - b), missing: [...missing].sort((a, b) => a - b), problems, origin,
+    verdict, extra, sealed: !tampered, chunks: count, bad: [...bad].sort((a, b) => a - b), missing: [...missing].sort((a, b) => a - b), problems, origin,
     times: await timestamps(files, good, files_ === 'tampered', online, fetcher),
     info: { id: start.m.get('recording_id'), startedAt: start.m.get('started_at'), endedAt: endOk ? end.m.get('ended_at') : null, mode: start.m.get('mode'), device: start.m.get('device'), app: start.m.get('app_version'), durationMs, gps: gps && { lat: gps.get('lat'), lon: gps.get('lon'), simulated: gps.get('simulated') === true } },
   };
@@ -126,11 +127,13 @@ export function explain(r) {
     missing: ['warn', 'Pieces missing', `Piece${manyM ? 's' : ''} ${list(r.missing)} of ${r.chunks} ${manyM ? 'are' : 'is'} not here. The rest match.`],
     unfinished: ['warn', 'Ended unexpectedly', 'Every piece here matches, but there is no end record. The phone may have died, or later pieces may have been removed.'],
     origin_unproven: ['warn', 'Origin not proven', 'The files match each other, but nothing proves they came from a real phone running Wytness.'],
+    test_build: ['warn', 'Made with a test version', 'The files match each other and the key is in a real phone, but a test version of Wytness made them. Test versions can be altered, so this is not proof.'],
     invalid: ['bad', 'Can’t check this', r.problems[0]],
-  }[r.verdict];
+  }[r.verdict === 'origin_unproven' && r.origin.development ? 'test_build' : r.verdict];
   const notes = [];
-  if (r.origin) notes.push(r.origin.proven ? `Signed by a key locked in the phone’s ${r.origin.level}.` : r.origin.reasons.join(' '));
-  if (r.origin?.development) notes.push('Made with a test build of Wytness, not the public release.');
+  if (r.origin && r.sealed) notes.push(r.origin.proven ? `Signed by a key locked in the phone’s ${r.origin.level}.` : r.origin.reasons.join(' '));
+  if (r.extra?.length) notes.push(`Not part of the sealed recording, so don’t rely on ${r.extra.length > 1 ? 'them' : 'it'}: ${r.extra.slice(0, 5).join(', ')}${r.extra.length > 5 ? ` and ${r.extra.length - 5} more` : ''}.`);
+  if (r.origin?.development && r.sealed && r.verdict !== 'origin_unproven') notes.push('Made with a test build of Wytness, not the public release.');
   if (r.info?.gps?.simulated) notes.push('The phone reported a simulated location, so don’t rely on the place.');
   const t = r.times;
   if (t && r.verdict !== 'tampered') {

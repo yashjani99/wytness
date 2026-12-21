@@ -9,7 +9,7 @@ class Piece(val video: List<Sample>, val audio: List<Sample>, val endUs: Long) {
  * Splits one continuous stream into pieces without losing a sample. Pieces start at keyframes, so
  * each plays alone. A piece is released once audio has caught up to its end.
  */
-class ChunkCutter(private val firstUs: Long, private val everyUs: Long, private val hasAudio: Boolean, private val emit: (Piece) -> Unit) {
+class ChunkCutter(private val firstUs: Long, private val everyUs: Long, private var hasAudio: Boolean, private val emit: (Piece) -> Unit) {
     private var video = mutableListOf<Sample>()
     private val audio = ArrayDeque<Sample>()
     private val waiting = ArrayDeque<Pair<List<Sample>, Long>>()
@@ -25,6 +25,9 @@ class ChunkCutter(private val firstUs: Long, private val everyUs: Long, private 
     }
 
     fun audio(s: Sample) { audio.addLast(s); release(Long.MIN_VALUE) }
+
+    /** The microphone could not start: stop waiting for it. */
+    fun noAudio() { hasAudio = false; release(Long.MIN_VALUE) }
 
     private fun release(giveUpBefore: Long) {
         while (waiting.isNotEmpty()) {

@@ -30,9 +30,10 @@ object KeyVault {
     class Keys(private val alias: String, val hardware: HardwareSigner, val pqPublic: ByteArray, private val pqPrivate: ByteArray) {
         fun pqSign(d: ByteArray) = MlDsa.sign(pqPrivate, d)
         /** After this nobody, including the phone's owner, can seal anything under this recording's key. */
-        fun destroy() { pqPrivate.fill(0); runCatching { store.deleteEntry(alias) } }
+        fun destroy() { pqPrivate.fill(0); runCatching { store.deleteEntry(alias) }; released(alias) }
     }
 
+    private var inUse: String? = null
     private fun file(c: Context) = File(c.filesDir, "next-key")
 
     @Synchronized fun prepare(c: Context) {
@@ -66,6 +67,7 @@ object KeyVault {
                     override val attestationChain = certs.map { x -> x.encoded }
                     override fun sign(data: ByteArray) = Signature.getInstance("SHA256withECDSA").run { initSign(key); update(data); sign() }
                 }
+                inUse = alias
                 return Keys(alias, hw, d.decode(lines[1]), pq)
             }.onFailure { Log.w("Wytness", "prepared key unusable", it) }
         }
@@ -75,8 +77,10 @@ object KeyVault {
     /** Removes keys left by a recording that was cut short, so it can never be extended. */
     @Synchronized fun destroyLeftovers(c: Context) {
         val keep = runCatching { file(c).readLines()[0] }.getOrNull()
-        for (a in store.aliases().toList()) if (a.startsWith(PREFIX) && a != keep) runCatching { store.deleteEntry(a) }
+        for (a in store.aliases().toList()) if (a.startsWith(PREFIX) && a != keep && a != inUse) runCatching { store.deleteEntry(a) }
     }
+
+    @Synchronized private fun released(alias: String) { if (inUse == alias) inUse = null }
 
     private fun makeHardwareKey(alias: String, challenge: ByteArray) {
         fun make(strongBox: Boolean, attest: Boolean) {

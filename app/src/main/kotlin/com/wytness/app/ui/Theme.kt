@@ -25,6 +25,6 @@ val Head = family(R.font.space_grotesk, 600, 700); val Body = family(R.font.inte
     fun h(s: Int) = TextStyle(fontFamily = Head, fontWeight = FontWeight.Bold, fontSize = s.sp, lineHeight = (s * 1.15).sp)
     fun b(s: Int, w: Int = 400) = TextStyle(fontFamily = Body, fontWeight = FontWeight(w), fontSize = s.sp, lineHeight = (s * 1.45).sp)
     MaterialTheme(
-        darkColorScheme(primary = Teal, onPrimary = Color(0xFF062019), background = Navy, onBackground = Ink, surface = Navy, onSurface = Ink, surfaceVariant = Panel, onSurfaceVariant = Mute, surfaceContainerHigh = Panel, surfaceContainer = Panel, outline = Mute, error = SoftRed),
+        darkColorScheme(primary = Teal, onPrimary = Color(0xFF062019), background = Navy, onBackground = Ink, surface = Navy, onSurface = Ink, secondary = Teal, onSecondary = Color(0xFF062019), secondaryContainer = Color(0xFF17443F), onSecondaryContainer = Teal, surfaceVariant = Panel, onSurfaceVariant = Mute, surfaceContainerHigh = Panel, surfaceContainer = Panel, outline = Mute, error = SoftRed),
         typography = Typography(displaySmall = h(34), headlineMedium = h(28), titleLarge = h(22), titleMedium = b(16, 600), bodyLarge = b(16), bodyMedium = b(14), bodySmall = b(13), labelLarge = b(15, 600)), content = content)
 }

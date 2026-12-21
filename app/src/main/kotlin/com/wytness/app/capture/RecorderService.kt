@@ -101,6 +101,7 @@ class RecorderService : LifecycleService() {
         private var index = 0
         private val marks = mutableListOf<Pair<Long, String>>()
         @Volatile private var lastFrame = 0L
+        private var firstSampleUs = -1L; private var cutAsked = false // video thread only
         private var stopped = false
         @Volatile private var failed = false
         /** Sample clock to wall clock, fixed at the start so a clock change cannot shuffle pieces. */
@@ -122,10 +123,9 @@ class RecorderService : LifecycleService() {
                 onSealed?.invoke(dir)
             } }
             // Samples wait in the seal thread's queue until the start record is written, so none are lost.
-            audio = if (!wantAudio) null else runCatching { AudioEncoder({ s -> seal.post { guard { cutter.audio(s) } } }, { f -> seal.post { audioFormat = f } }, { Log.w(TAG, "audio", it); addMark("audio_lost") }) }
-                .onFailure { Log.w(TAG, "no audio", it); state.update { s -> s.copy(audio = false, problem = "No sound: the microphone is in use by another app.") } }.getOrNull()
-            cutter = ChunkCutter(900_000, 4_000_000, audio != null, ::sealPiece)
-            video = VideoEncoder(1080, 1920, { s -> seal.post { guard { cutter.video(s) } } }, { f -> seal.post { videoFormat = f } }, ::fail)
+            // The first piece is only a few frames long, so something is sealed almost at once.
+            cutter = ChunkCutter(FIRST_PIECE_US, 4_000_000, wantAudio, ::sealPiece)
+            video = VideoEncoder(1080, 1920, { s -> if (firstSampleUs < 0) firstSampleUs = s.ptsUs else if (!cutAsked && s.ptsUs - firstSampleUs >= FIRST_PIECE_US) { cutAsked = true; keyframeNow() }; seal.post { guard { cutter.video(s) } } }, { f -> seal.post { videoFormat = f } }, ::fail)
             gl = GlPipe(video.surface, 1080, 1920, ::fail) {
                 val now = SystemClock.elapsedRealtime()
                 if (lastFrame == 0L) { state.update { it.copy(firstFrameMs = now - tapped) }; Log.i(TAG, "first frame after ${now - tapped} ms") }
@@ -133,18 +133,21 @@ class RecorderService : LifecycleService() {
                 lastFrame = now
             }
             pipe = gl; preview?.let { (s, w, h) -> gl.setPreview(s, w, h) }
+            openCamera() // first, because it is the slowest part
+            audio = if (!wantAudio) null else runCatching { AudioEncoder({ s -> seal.post { guard { cutter.audio(s) } } }, { f -> seal.post { audioFormat = f } }, { Log.w(TAG, "audio", it); addMark("audio_lost") }) }
+                .onFailure { Log.w(TAG, "no audio", it); seal.post { guard { cutter.noAudio() } }; state.update { s -> s.copy(audio = false, problem = "No sound: the microphone is in use by another app.") } }.getOrNull()
             log.start()
-            openCamera()
             muted = false
             if (Modes.get(this@RecorderService, mode).alerts) Alerts.recordingStarted(applicationContext, dir) else Alerts.status.value = null
             main.postDelayed(::watch, 1000)
         }
 
+        private fun keyframeNow() = video.keyframeNow()
         private fun iso(us: Long) = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.ROOT).withZone(ZoneId.of("UTC")).format(Instant.ofEpochMilli(us / 1000 + wallOffsetMs))
 
         private fun openCamera() {
             val f = ProcessCameraProvider.getInstance(this@RecorderService)
-            f.addListener({
+            val open = Runnable {
                 if (!stopped) runCatching {
                     val p = f.get(); camera = p
                     val size = ResolutionSelector.Builder().setAspectRatioStrategy(AspectRatioStrategy.RATIO_16_9_FALLBACK_AUTO_STRATEGY)
@@ -153,7 +156,8 @@ class RecorderService : LifecycleService() {
                     frames.setSurfaceProvider(mainRunner) { req -> gl.cameraSurface(req.resolution.width, req.resolution.height) { s, done -> req.provideSurface(s, mainRunner) { done() } } }
                     p.unbindAll(); p.bindToLifecycle(this@RecorderService, CameraSelector.DEFAULT_BACK_CAMERA, frames)
                 }.onFailure(::fail)
-            }, mainRunner)
+            }
+            if (f.isDone) open.run() else f.addListener(open, mainRunner)
         }
 
         private fun watch() {
@@ -210,6 +214,7 @@ class RecorderService : LifecycleService() {
 
     companion object {
         private const val TAG = "Wytness"; private const val START = "start"; private const val STOP = "stop"; private const val MODE = "mode"; private const val TAPPED = "tapped"
+        private const val FIRST_PIECE_US = 60_000L
         private const val CAMERA_BUSY = "The camera is being used by another app. Still trying."
         val state = MutableStateFlow(RecState())
         /** Called after each sealed file, on the seal thread. Must return quickly. */

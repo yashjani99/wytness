@@ -2,6 +2,7 @@ package com.wytness.app.capture
 
 import android.annotation.SuppressLint
 import android.media.*
+import android.os.Bundle
 import android.view.Surface
 import java.io.File
 import java.io.RandomAccessFile
@@ -40,6 +41,8 @@ class VideoEncoder(width: Int, height: Int, onSample: (Sample) -> Unit, onFormat
         codec.start()
         worker = thread(name = "video-out") { runCatching { drain(codec, onSample, onFormat) }.onFailure { if (!finishing) onError(it) } }
     }
+    /** Asks for a frame that a new piece can start on. */
+    fun keyframeNow() { runCatching { codec.setParameters(Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0) }) } }
     /** Returns after the last frame has been handed over. */
     fun finish() { runCatching { codec.signalEndOfInputStream() }; worker.join(3000); finishing = true; runCatching { codec.stop() }; codec.release(); surface.release() }
 }

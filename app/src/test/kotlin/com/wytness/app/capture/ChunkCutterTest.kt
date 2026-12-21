@@ -21,6 +21,7 @@ class ChunkCutterTest {
     }
     @Test fun `video only`() { val c = ChunkCutter(1000_000, 1000_000, false) { out += it }; for (t in 0L..3000 step 500) c.video(s(t, true)); c.finish(); assertEquals(listOf(2, 2, 2, 1), out.map { it.video.size }) }
     @Test fun `silent microphone does not hold up sealing`() { val c = ChunkCutter(1000_000, 1000_000, true) { out += it }; for (t in 0L..5000 step 500) c.video(s(t, true)); assertTrue(out.size >= 3) }
+    @Test fun `failed microphone releases at once`() { val c = ChunkCutter(60_000, 4000_000, true) { out += it }; c.video(s(0, true)); c.video(s(33)); c.video(s(99, true)); assertTrue(out.isEmpty()); c.noAudio(); assertEquals(2, out.single().video.size) }
     @Test fun `waits for a keyframe`() { val c = ChunkCutter(1000_000, 1000_000, false) { out += it }; c.video(s(0, true)); c.video(s(1500)); c.video(s(2000)); assertTrue(out.isEmpty()); c.video(s(2500, true)); assertEquals(3, out.single().video.size) }
     @Test fun `empty recording`() { ChunkCutter(1, 1, true) { out += it }.finish(); assertTrue(out.isEmpty()) }
 }

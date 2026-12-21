@@ -51,6 +51,6 @@ export async function lookupBlock(height, fetcher = fetch) {
   }));
   const [a, b] = answers;
   if (!a || !b) return null;
-  if (a.merkleRoot !== b.merkleRoot) return null;
+  if (a.merkleRoot !== b.merkleRoot || a.time !== b.time) return null;
   return a;
 }

@@ -68,22 +68,22 @@ object Verifier {
             val f = File(dir, RecordNames.manifest(i))
             if (!f.exists()) { missing += i; prev = null; continue }
             val r = read(f)
-            if (r == null) { problems += "Piece $i's record is unreadable."; bad += i; prev = null; continue }
-            if (!check(r, "chunk", "Piece $i's record")) bad += i
-            if (r.int("chunk") != i) { problems += "Piece $i is out of order."; bad += i }
-            if (prev != null && r.str("prev") != prev) { problems += "Piece $i does not follow the one before it."; bad += i }
+            if (r == null) { problems += "Piece ${i + 1}'s record is unreadable."; bad += i; prev = null; continue }
+            if (!check(r, "chunk", "Piece ${i + 1}'s record")) bad += i
+            if (r.int("chunk") != i) { problems += "Piece ${i + 1} is out of order."; bad += i }
+            if (prev != null && r.str("prev") != prev) { problems += "Piece ${i + 1} does not follow the one before it."; bad += i }
             val video = File(dir, RecordNames.video(i))
             if (!video.exists()) missing += i
-            else if (Hash.sha256(video).hex() != r.str("sha256")) { problems += "Piece $i's video was changed."; bad += i }
+            else if (Hash.sha256(video).hex() != r.str("sha256")) { problems += "Piece ${i + 1}'s video was changed."; bad += i }
             val want = r.str("sensors_sha256")
             if (want != null) {
                 val s = File(dir, RecordNames.sensors(i))
-                if (!s.exists()) { problems += "Piece $i's sensor log is missing."; missing += i }
-                else if (Hash.sha256(s).hex() != want) { problems += "Piece $i's sensor log was changed."; bad += i }
+                if (!s.exists()) { problems += "Piece ${i + 1}'s sensor log is missing."; missing += i }
+                else if (Hash.sha256(s).hex() != want) { problems += "Piece ${i + 1}'s sensor log was changed."; bad += i }
             }
             prev = r.hash
         }
-        for (i in found.filter { it >= count }) { problems += "Piece $i was added after the end."; bad += i }
+        for (i in found.filter { it >= count }) { problems += "Piece ${i + 1} was added after the end."; bad += i }
         if (endOk && prev != null && end.str("prev") != prev) { problems += "The end record does not follow the last piece."; tampered = true }
 
         val verdict = when {

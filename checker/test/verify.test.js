@@ -18,7 +18,7 @@ test('recording sealed by the Kotlin code matches, but a PC key proves no origin
   const x = await run(new Map(readdirSync(d).map(n => [n, readFileSync(new URL(n, d))])));
   assert.equal(x.verdict, 'origin_unproven', x.problems.join()); assert.equal(x.chunks, 3); assert.deepEqual(x.problems, []);
 });
-test('changed video is tampered, and named', async () => { const f = copy(); f.set('chunk-00001.mp4', new Uint8Array(3000)); const x = await run(f); assert.equal(x.verdict, 'tampered'); assert.deepEqual(x.bad, [1]); assert.match(explain(x).text, /^Piece 2 has/); });
+test('changed video is tampered, and named', async () => { const f = copy(); f.set('chunk-00001.mp4', new Uint8Array(3000)); const x = await run(f); assert.equal(x.verdict, 'tampered'); assert.deepEqual(x.bad, [1]); assert.match(explain(x).text, /^Piece 2 has/); assert.match(x.problems[0], /^Piece 2’s video/); });
 test('changed time, mode or sensor log is tampered', async () => {
   let f = copy(); edit(f, 'chunk-00000.json', '"started_at":"x"', '"started_at":"z"'); assert.equal((await run(f)).verdict, 'tampered');
   f = copy(); edit(f, 'start.json', '"quick"', '"safety"'); assert.equal((await run(f)).verdict, 'tampered');
@@ -43,7 +43,9 @@ for (const [what, opts] of Object.entries({
   'software key': { level: 0 }, 'another app': { pkg: 'com.evil' }, 'copy of the app signed by someone else': { signer: new Uint8Array(32).fill(1) },
   'unlocked phone': { locked: 0 }, 'modified system': { boot: 2 }, 'imported key': { origin: 2 }, 'multi-purpose key': { purposes: [2, 3] }, 'unbound post-quantum key': { challenge: new Uint8Array(32) }, 'no proof': { chain: [] },
 })) test('origin not proven: ' + what, async () => assert.equal((await origin(opts)).verdict, 'origin_unproven'));
-test('test builds are labelled', async () => { const x = await origin({ signer: new Uint8Array(32).fill(8) }); assert.equal(x.verdict, 'untouched'); assert.match(explain(x).notes.join(), /test build/); });
+test('test builds are never a full pass', async () => { const x = await origin({ signer: new Uint8Array(32).fill(8) }); assert.equal(x.verdict, 'origin_unproven'); const e = explain(x); assert.equal(e.tone, 'warn'); assert.match(e.text, /test version/); });
+test('a video added outside the seal is pointed out', async () => { const f = copy(); f.set('chunk-00007.mp4', new Uint8Array(9)); const x = await run(f); assert.deepEqual(x.extra, ['chunk-00007.mp4']); assert.match(explain(x).notes.join(), /chunk-00007.mp4/); assert.deepEqual((await run(r.files)).extra, []); });
+test('no secure chip claim when a signature fails', async () => { const f = copy(); edit(f, 'start.json', '"quick"', '"safety"'); assert.doesNotMatch(explain(await run(f)).notes.join(), /Signed by/); });
 test('unknown root, revoked certificate, wrong key', async () => {
   assert.equal((await run(r.files, { ...p.policy, roots: (await phone()).policy.roots })).verdict, 'origin_unproven');
   assert.equal((await run(r.files, { ...p.policy, revoked: new Set(['2a']) })).verdict, 'origin_unproven');
@@ -64,6 +66,8 @@ test('timestamps: confirmed, disagreeing, pending, for something else', async ()
   let x = await run(f, p.policy, { fetcher: net(root) }); assert.equal(x.times.confirmed, '2023-11-14T22:13:20.000Z'); assert.match(explain(x).notes.join(), /everything here existed by 2023-11-14 22:13/);
   x = await run(f, p.policy, { fetcher: net('00') }); assert.equal(x.times.confirmed, null); assert.equal(x.times.unreadable, 1);
   x = await run(f, p.policy, { fetcher: net(root, 1, '00') }); assert.equal(x.times.confirmed, null);
+  const sites = async url => { const b = await net(root)(url); return url.includes('mempool') && !url.includes('block-height') ? { json: async () => ({ ...(await b.json()), timestamp: 5 }) } : b; };
+  x = await run(f, p.policy, { fetcher: sites }); assert.equal(x.times.confirmed, null, 'the two sites must agree on the date too');
   f.set('end.ots', receipt(r.digests['end.json'], { pending: true })); assert.equal((await run(f)).times.pending, 1);
   f.set('end.ots', receipt(r.digests['start.json'], { height: 9 })); assert.equal((await run(f)).times.unreadable, 1);
 });

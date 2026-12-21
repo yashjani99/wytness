@@ -10,6 +10,7 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.camera.lifecycle.ProcessCameraProvider
 import com.wytness.app.capture.RecorderService
 import com.wytness.app.capture.has
 import com.wytness.app.ui.RecordScreen
@@ -21,6 +22,7 @@ class RecordActivity : ComponentActivity() {
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b); enableEdgeToEdge()
+        ProcessCameraProvider.getInstance(this) // warms the camera up, so recording starts sooner
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         @Suppress("DEPRECATION") if (Build.VERSION.SDK_INT < 27) window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
         asked = b != null
