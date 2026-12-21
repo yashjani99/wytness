@@ -10,3 +10,4 @@ node_modules/
 keystore.properties
 test-results/
 playwright-report/
+site/dist/

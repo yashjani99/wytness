@@ -7,6 +7,7 @@ import android.graphics.pdf.PdfDocument
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
+import com.wytness.app.BuildConfig
 import com.wytness.app.R
 import com.wytness.app.Recording
 import com.wytness.app.modes.Modes
@@ -51,6 +52,7 @@ object Certificate {
             else -> "DOES NOT MATCH. " + check.problems.joinToString(" ")
         }, b)
         text("Made on the phone that holds the recording. Check the files yourself before relying on this.", small)
+        if (BuildConfig.DEBUG) text("Made with a test version of Wytness. Test versions can be altered, so this is not proof.", b)
         section("Recording")
         row("Recording ID", r.id); row("Started (phone clock, UTC)", r.startedAt); r.end?.let { row("Ended (phone clock, UTC)", it["ended_at"].toString()) }
         row("Length", "${r.seconds} seconds in ${r.chunks.size} pieces"); row("Mode", Modes.get(c, r.mode).name); row("Phone", r.device)

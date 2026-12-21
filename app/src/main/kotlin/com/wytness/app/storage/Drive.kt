@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.PendingIntent
 import android.content.Context
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
+import com.google.android.gms.auth.api.identity.AuthorizationResult
 import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.common.api.Scope
 import com.google.android.gms.tasks.Tasks
@@ -21,15 +22,24 @@ class DriveError(val code: Int, message: String) : IOException(message)
 
 /** Permission to see only the files Wytness itself puts in Drive. */
 object DriveAuth {
-    private fun request() = AuthorizationRequest.builder().setRequestedScopes(listOf(Scope("https://www.googleapis.com/auth/drive.file"))).build()
+    private const val SCOPE = "https://www.googleapis.com/auth/drive.file"
+    private fun request() = AuthorizationRequest.builder().setRequestedScopes(listOf(Scope(SCOPE))).build()
+    /** Google lets people untick the permission and still finish, so a token alone is not enough. */
+    private fun problem(r: AuthorizationResult) = if (r.accessToken != null && SCOPE in r.grantedScopes) null else "Drive access wasn’t allowed. Try again and leave the Drive permission ticked."
+    fun explain(e: Throwable): String { val m = e.message.orEmpty(); return when {
+        "UNREGISTERED_ON_API_CONSOLE" in m || "DEVELOPER_ERROR" in m -> "This version of Wytness isn’t registered with Google yet. Your recordings are still saved on this phone."
+        "NETWORK" in m.uppercase() -> "Check your internet connection and try again."
+        else -> "Please try again."
+    } }
     /** Blocking. Null means the user has to connect (again). */
-    fun token(c: Context): String? = runCatching { Tasks.await(Identity.getAuthorizationClient(c).authorize(request()), 15, TimeUnit.SECONDS) }.getOrNull()?.takeIf { !it.hasResolution() }?.accessToken
+    fun token(c: Context): String? = runCatching { Tasks.await(Identity.getAuthorizationClient(c).authorize(request()), 15, TimeUnit.SECONDS) }.getOrNull()?.takeIf { !it.hasResolution() && problem(it) == null }?.accessToken
     fun connect(a: Activity, ask: (PendingIntent) -> Unit, done: (Boolean, String?) -> Unit) {
         Identity.getAuthorizationClient(a).authorize(request())
-            .addOnSuccessListener { if (it.hasResolution()) ask(it.pendingIntent!!) else done(true, null) }
-            .addOnFailureListener { done(false, it.message) }
+            .addOnSuccessListener { if (it.hasResolution()) ask(it.pendingIntent!!) else problem(it).let { p -> done(p == null, p) } }
+            .addOnFailureListener { android.util.Log.w("Wytness", "drive", it); done(false, explain(it)) }
     }
-    fun finished(a: Activity, data: android.content.Intent?): Boolean = runCatching { Identity.getAuthorizationClient(a).getAuthorizationResultFromIntent(data).accessToken != null }.getOrDefault(false)
+    /** Null when connected, otherwise what to tell the user. */
+    fun finished(a: Activity, data: android.content.Intent?): String? = runCatching { problem(Identity.getAuthorizationClient(a).getAuthorizationResultFromIntent(data)) }.getOrElse { android.util.Log.w("Wytness", "drive", it); explain(it) }
 }
 
 /** The few Drive calls Wytness needs. Blocking; call off the main thread. */

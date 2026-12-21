@@ -1,7 +1,6 @@
 package com.wytness.app.ui
 
 import android.Manifest
-import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -79,7 +78,7 @@ import java.io.File
 @Composable fun DrivePart(prefs: Prefs) {
     val a = LocalActivity.current!!; var on by remember { mutableStateOf(prefs.driveOn) }; var msg by remember { mutableStateOf<String?>(null) }; var mobile by remember { mutableStateOf(prefs.mobileData) }
     fun set(ok: Boolean, why: String?) { on = ok; prefs.driveOn = ok; msg = if (ok) "Connected." else "Couldn’t connect. ${why ?: "Please try again."}"; if (ok) Sync.enqueue(a) }
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { set(it.resultCode == Activity.RESULT_OK && DriveAuth.finished(a, it.data), null) }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { val why = DriveAuth.finished(a, it.data); set(why == null, why) }
     if (on) Second("Turn off Drive uploads") { on = false; prefs.driveOn = false; msg = null }
     else Second("Connect Google Drive") { DriveAuth.connect(a, { ask.launch(IntentSenderRequest.Builder(it.intentSender).build()) }, ::set) }
     msg?.let { Small(it, Ink) }

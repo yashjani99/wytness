@@ -10,7 +10,7 @@
   "scripts": {
     "build": "node build.js",
     "test": "node --test test/*.test.js",
-    "test:browser": "node build.js && playwright test"
+    "test:browser": "node build.js && node ../site/build.js && playwright test"
   },
   "dependencies": {
     "@noble/curves": "^2.5.1",
