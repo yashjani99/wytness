@@ -48,7 +48,7 @@ import java.io.File
     Column(Modifier.padding(20.dp, 8.dp)) {
         Main(if (step == 1) "Set up in 2 minutes" else if (step == 5) "Finish setup" else "Continue") { next() }
         if (step in 2..4) TextButton({ next() }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Skip for now") }
-    } }
+    } } }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
