@@ -62,7 +62,7 @@ object Certificate {
         if (confirmed.isEmpty()) text("Not confirmed yet when this was made. Confirmation usually takes a few hours; make a new certificate afterwards to include it.", p)
         else for ((name, height) in confirmed.takeLast(3)) row(name, "recorded in Bitcoin block $height")
         section("How to check it")
-        text("1. Get every file from the recording’s folder.\n2. Open the Wytness checker in any web browser. It runs on your own computer and uploads nothing.\n3. Add all the files. It recalculates each fingerprint, checks both signatures and the order of the pieces, checks the proof that the signing key was made in phone hardware, and looks up the public timestamp.\n4. Compare the fingerprints with the list below.", p)
+        text("1. Get every file from the recording’s folder.\n2. Open the Wytness checker in any web browser: https://yashjani99.github.io/wytness/check/ It runs on your own computer and uploads nothing.\n3. Add all the files. It recalculates each fingerprint, checks both signatures and the order of the pieces, checks the proof that the signing key was made in phone hardware, and looks up the public timestamp.\n4. Compare the fingerprints with the list below.", p)
         section("What this does and doesn’t show")
         text("It shows whether the files have changed since the phone sealed them. It does not show that the scene in front of the camera was genuine, and it is not legal advice. Whether a recording can be used as evidence is for the court to decide.", p)
         section("Fingerprints (SHA-256 of each video file)")
