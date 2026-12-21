@@ -1,0 +1,25 @@
+{
+  "name": "wytness-checker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "bin": {
+    "wytness-check": "src/cli.js"
+  },
+  "scripts": {
+    "build": "node build.js",
+    "test": "node --test test/*.test.js",
+    "test:browser": "node build.js && playwright test"
+  },
+  "dependencies": {
+    "@noble/curves": "^2.5.1",
+    "@noble/hashes": "^2.5.1",
+    "@noble/post-quantum": "^0.8.0",
+    "fflate": "^0.8.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "esbuild": "^0.28.2"
+  }
+}
