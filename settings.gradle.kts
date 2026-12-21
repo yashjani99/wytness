@@ -4,4 +4,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "Wytness"
-include(":seal")
+include(":seal", ":timestamp", ":app")

@@ -13,7 +13,7 @@ object RecordNames {
     fun manifest(i: Int) = base(i) + ".json"
 }
 
-data class GpsFix(val lat: String, val lon: String, val accuracyM: Int)
+data class GpsFix(val lat: String, val lon: String, val accuracyM: Int, val simulated: Boolean = false)
 data class Mark(val atMs: Long, val kind: String)
 
 internal const val FORMAT = 1
@@ -50,7 +50,7 @@ class RecordingSealer(
             put("type", "chunk"); put("chunk", index); put("started_at", startedAt); put("duration_ms", durationMs)
             put("sha256", Hash.sha256(video).hex()); put("bytes", video.length()); put("audio", audio)
             if (sensors != null) put("sensors_sha256", Hash.sha256(sensors).hex())
-            if (gps != null) put("gps", mapOf("lat" to gps.lat, "lon" to gps.lon, "accuracy_m" to gps.accuracyM))
+            if (gps != null) put("gps", mapOf("lat" to gps.lat, "lon" to gps.lon, "accuracy_m" to gps.accuracyM) + if (gps.simulated) mapOf("simulated" to true) else emptyMap())
             if (marks.isNotEmpty()) put("marks", marks.map { mapOf("at_ms" to it.atMs, "kind" to it.kind) })
         })
         next++
