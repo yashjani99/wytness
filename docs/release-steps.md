@@ -15,12 +15,12 @@
 ## 2. Back up the release key
 Folder: `C:\Users\Owner\.wytness-release` (both files). Copy it somewhere safe and private, such as a password manager or an encrypted USB stick. If it is lost, the app can't be updated. If it leaks, someone else could sign fakes that pass as Wytness. Never put it in GitHub.
 
-## 3. Website and checker
-1. Fill in `site/config.json`: public address, a contact email you are happy to make public, the name of the person responsible for privacy, and a start date.
-2. Free GitHub Pages needs a public repository. Decide whether the code can be public.
-3. In the repository's Settings, Pages, choose **GitHub Actions**, then run "Publish website".
+## 3. Website and checker: live
+https://yashjani99.github.io/wytness/ . To update it, push to `main`, then run "Publish website" under Actions.
 
 ## 4. Play Store
+- Text to paste is in `docs/play-listing.md`.
+- Start with **Internal testing**, not production. Some personal accounts must also run a closed test with several testers before launch; Play Console says if yours does.
 - When creating the app, choose to **use your own app signing key** and give Play the release key. Otherwise Google signs with a different key and the checker will not recognise the app.
 - Declarations needed: text messages, accessibility service, camera/microphone/location while recording, and data safety. Google may refuse the SMS permission; the app then falls back to you pressing send.
 
