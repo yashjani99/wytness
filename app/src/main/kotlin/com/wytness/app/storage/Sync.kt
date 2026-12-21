@@ -15,8 +15,6 @@ import com.wytness.timestamp.Receipt
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -44,13 +42,16 @@ object Sync {
     val live = MutableStateFlow(Live())
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val wake = Channel<File>(Channel.CONFLATED)
-    private val lock = Mutex()
+    private val turns = Turns()
     private val calendars = Calendars()
     private var lastStamp = 0L
+    /** The recording being made now, or the last one made. Live uploads drop anything older and leave it to the background. */
+    @Volatile private var newest: File? = null
+    private fun outdated(dir: File, live: Boolean) = live && newest.let { it != null && it != dir }
 
     fun init(c: Context) {
         val app = c.applicationContext
-        RecorderService.onSealed = { wake.trySend(it) }
+        RecorderService.onSealed = { newest = it; wake.trySend(it) }
         scope.launch { for (dir in wake) { if (!pass(app, dir, true) || File(dir, RecordNames.END).exists()) enqueue(app) } }
         WorkManager.getInstance(app).enqueueUniquePeriodicWork("tidy", ExistingPeriodicWorkPolicy.KEEP, PeriodicWorkRequestBuilder<SyncWorker>(6, TimeUnit.HOURS).setConstraints(net(app)).build())
     }
@@ -68,12 +69,19 @@ object Sync {
         add(RecordNames.END); add("end.ots")
     }
 
-    /** True when there is nothing left to do right now. */
-    suspend fun pass(c: Context, dir: File, live: Boolean): Boolean = lock.withLock {
-        if (!dir.exists()) return@withLock true
-        val stamped = runCatching { stamp(dir, live) }.onFailure { Log.w("Wytness", "timestamp", it) }.getOrDefault(false)
-        val up = if (!Prefs(c).driveOn || (live && !allowedNow(c))) true else runCatching { upload(c, dir); true }.onFailure { Log.w("Wytness", "upload", it); this.live.value = this.live.value.copy(problem = "Waiting to upload") }.getOrDefault(false)
-        stamped && up
+    /** True when there is nothing left to do right now. Gives way between files when something more urgent is waiting. */
+    suspend fun pass(c: Context, dir: File, live: Boolean): Boolean {
+        var stamped: Boolean? = null
+        while (true) {
+            val step: () -> Boolean? = step@{
+                if (!dir.exists()) return@step true
+                if (outdated(dir, live)) return@step false
+                val ok = stamped ?: runCatching { stamp(dir, live) }.onFailure { Log.w("Wytness", "timestamp", it) }.getOrDefault(false).also { stamped = it }
+                if (!Prefs(c).driveOn || (live && !allowedNow(c))) return@step ok
+                runCatching { if (upload(c, dir) { turns.wanted || outdated(dir, live) }) ok else null }.onFailure { Log.w("Wytness", "upload", it); this.live.value = this.live.value.copy(problem = "Waiting to upload") }.getOrElse { false }
+            }
+            (if (live) turns.first(step) else turns.later(step))?.let { return it }
+        }
     }
     private fun allowedNow(c: Context) = Prefs(c).mobileData || !c.getSystemService(android.net.ConnectivityManager::class.java).isActiveNetworkMetered
 
@@ -87,12 +95,13 @@ object Sync {
             val r = calendars.submit(Hash.sha256(signedBytes(newest))) ?: return false
             write(ots, r); lastStamp = SystemClock.elapsedRealtime()
         }
-        if (!live) for (f in dir.listFiles().orEmpty().filter { it.name.endsWith(".ots") }) runCatching { calendars.upgrade(f.readBytes())?.let { write(f, it) } }
+        if (!live) for (f in dir.listFiles().orEmpty().filter { it.name.endsWith(".ots") }) { if (turns.wanted) return false; runCatching { calendars.upgrade(f.readBytes())?.let { write(f, it) } } }
         return true
     }
     private fun write(f: File, b: ByteArray) { val t = File(f.path + ".tmp"); t.writeBytes(b); t.renameTo(f) }
 
-    private fun upload(c: Context, dir: File) {
+    /** False when it stopped early to let something more urgent through. */
+    private fun upload(c: Context, dir: File, giveWay: () -> Boolean): Boolean {
         val token = DriveAuth.token(c) ?: throw IOException("Drive needs to be connected again")
         val drive = Drive(token); val s = state(c, dir)
         ensureFolder(drive, s, dir)
@@ -102,7 +111,9 @@ object Sync {
         for (f in all) {
             if (!s.isUploaded(f)) { drive.upload(f, s.folder!!, s.id(f.name)!!, s.wasUploaded(f)); s.setUploaded(f) }
             live.value = Live(dir.name, all.count { it.name.endsWith(".mp4") && s.isUploaded(it) }, all.count { it.name.endsWith(".mp4") })
+            if (f != all.last() && giveWay()) return false
         }
+        return true
     }
     private fun ensureFolder(d: Drive, s: UploadState, dir: File) {
         if (s.folderReady) return
@@ -111,9 +122,9 @@ object Sync {
     }
 
     /** Makes this one recording viewable by anyone with the link. Only used when alerting contacts, or on request. */
-    suspend fun shareLink(c: Context, dir: File): String? = withContext(Dispatchers.IO) { lock.withLock {
+    suspend fun shareLink(c: Context, dir: File): String? = withContext(Dispatchers.IO) { turns.first {
         runCatching {
-            val d = Drive(DriveAuth.token(c) ?: return@withLock null); val s = state(c, dir)
+            val d = Drive(DriveAuth.token(c) ?: return@first null); val s = state(c, dir)
             ensureFolder(d, s, dir)
             if (!s.shared) { d.shareByLink(s.folder!!); s.shared = true }
             "https://drive.google.com/drive/folders/${s.folder}"

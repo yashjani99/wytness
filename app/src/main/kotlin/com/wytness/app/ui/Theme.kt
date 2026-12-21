@@ -1,9 +1,11 @@
 package com.wytness.app.ui
 
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
@@ -26,5 +28,5 @@ val Head = family(R.font.space_grotesk, 600, 700); val Body = family(R.font.inte
     fun b(s: Int, w: Int = 400) = TextStyle(fontFamily = Body, fontWeight = FontWeight(w), fontSize = s.sp, lineHeight = (s * 1.45).sp)
     MaterialTheme(
         darkColorScheme(primary = Teal, onPrimary = Color(0xFF062019), background = Navy, onBackground = Ink, surface = Navy, onSurface = Ink, secondary = Teal, onSecondary = Color(0xFF062019), secondaryContainer = Color(0xFF17443F), onSecondaryContainer = Teal, surfaceVariant = Panel, onSurfaceVariant = Mute, surfaceContainerHigh = Panel, surfaceContainer = Panel, outline = Mute, error = SoftRed),
-        typography = Typography(displaySmall = h(34), headlineMedium = h(28), titleLarge = h(22), titleMedium = b(16, 600), bodyLarge = b(16), bodyMedium = b(14), bodySmall = b(13), labelLarge = b(15, 600)), content = content)
+        typography = Typography(displaySmall = h(34), headlineMedium = h(28), titleLarge = h(22), titleMedium = b(16, 600), bodyLarge = b(16), bodyMedium = b(14), bodySmall = b(13), labelLarge = b(15, 600))) { CompositionLocalProvider(LocalContentColor provides Ink, content = content) } // screens without a Surface would otherwise get black text
 }

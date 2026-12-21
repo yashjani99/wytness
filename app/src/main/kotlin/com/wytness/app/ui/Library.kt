@@ -39,7 +39,7 @@ import kotlinx.coroutines.withContext
 private fun length(s: Long) = if (s < 60) "$s s" else "${s / 60} min ${s % 60} s"
 
 @Composable fun Library(prefs: Prefs, open: (Recording) -> Unit) {
-    val c = LocalContext.current; val rec by RecorderService.state.collectAsState()
+    val c = LocalContext.current; val rec by RecorderService.state.collectAsState(); val sync by Sync.live.collectAsState()
     val list by produceState<List<Recording>?>(null, rec.active) { value = withContext(Dispatchers.IO) { Recordings.all(c) } }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { H("Library") }
@@ -47,7 +47,7 @@ private fun length(s: Long) = if (s < 60) "$s s" else "${s / 60} min ${s % 60} s
         items(list.orEmpty(), { it.dir.name }) { r ->
             Column(Modifier.fillMaxWidth().clip(Round).background(Panel).clickable(role = Role.Button) { open(r) }.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(r.whenText, style = MaterialTheme.typography.labelLarge)
-                val up = remember(r) { val s = Sync.state(c, r.dir); r.videos.count(s::isUploaded) }
+                val up = remember(r, sync) { val s = Sync.state(c, r.dir); r.videos.count(s::isUploaded) }
                 Small("${Modes.get(c, r.mode).name} · ${length(r.seconds)} · " + (if (!prefs.driveOn) "on this phone" else if (up == r.videos.size) "in Drive" else "$up of ${r.videos.size} in Drive") + if (r.end == null) " · ended unexpectedly" else "")
             }
         }

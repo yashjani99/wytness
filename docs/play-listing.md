@@ -30,7 +30,7 @@ Wytness makes recordings tamper-evident. It can't prove that what was in front o
 
 **Create app:** Wytness · English (Canada) · App · Free. The two declarations (program policies, US export laws) are legal statements, so Yash ticks them.
 **Signing:** let Google manage the app signing key; its fingerprints are already in the checker.
-**Graphics:** `docs/play/icon-512.png`, `docs/play/feature-1024x500.png`, `docs/play/phone-1-home.png`, `docs/play/phone-2-seal.png` (4 screenshots are needed to be eligible for promotion).
+**Graphics:** `docs/play/icon-512.png`, `docs/play/feature-1024x500.png`, `docs/play/phone-1-home.png`, `docs/play/phone-2-seal.png`, `docs/play/phone-3-library.png` (4 screenshots are needed to be eligible for promotion).
 **Category:** Tools.
 
 | Form | Answer |
