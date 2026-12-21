@@ -7,7 +7,7 @@ Still to do:
 2. Before launch, open **Audience** and choose **Publish app**. While the status is "Testing", only test users can connect and Google disconnects them after 7 days. The Branding page must be completed first.
 
 ## 2. Back up the release key
-Folder: `C:\Users\Owner\.wytness-release` (both files). Copy it somewhere safe and private, such as a password manager or an encrypted USB stick. If it is lost, the app can't be updated. If it leaks, someone else could sign fakes that pass as Wytness. Never put it in GitHub.
+Folder: `C:\Users\Owner\.wytness-release` (both files). Copy it somewhere safe and private, such as a password manager or an encrypted USB stick. If it is lost, Google can reset the upload key for the Play version, but copies given out outside Play can't be updated. If it leaks, someone else could sign fakes that pass as Wytness. Never put it in GitHub.
 
 ## 3. Website and checker: live
 https://yashjani99.github.io/wytness/ . To update it, push to `main`, then run "Publish website" under Actions.
