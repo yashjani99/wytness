@@ -13,7 +13,7 @@ Folder: `C:\Users\Owner\.wytness-release` (both files). Copy it somewhere safe a
 https://yashjani99.github.io/wytness/ . To update it, push to `main`, then run "Publish website" under Actions.
 
 ## 4. Play Store
-- Saved in Play Console as drafts on 21 December 2026: store text, icon, feature graphic, 3 phone screenshots, category, contact details and 8 of 10 App content forms. Still open: content ratings (terms), data safety (check and save), the app file.
+- Saved in Play Console as drafts on 21 December 2026: store text, icon, feature graphic, 3 phone screenshots, category, contact details and 8 of 10 App content forms. Internal test is live since 21 December 2026 (version code 1). Still open: data safety, SMS (tick the declarations), accessibility and foreground service (both need a video link), and an unfinished second content rating questionnaire.
 - Text to paste is in `docs/play-listing.md`.
 - Start with **Internal testing**, not production. Some personal accounts must also run a closed test with several testers before launch; Play Console says if yours does.
 - **Signing: Google Play signs the Play version** (decided 21 December 2026). Its three keys (current, post-quantum, original) are in `checker/src/app-identity.json`; two are also registered in Google Cloud for Drive. Your own key signs uploads and any copy given out outside Play; those copies cannot be updated through Play.

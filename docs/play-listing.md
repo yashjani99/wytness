@@ -52,6 +52,8 @@ Wytness makes recordings tamper-evident. It can't prove that what was in front o
 
 **SMS permission:** SEND_SMS only. Choose the physical safety / emergency alerts exception. Core feature: Safety mode.
 
+**Precise location (saved 21 December 2026):** one-time location sharing and automated location tagging. Approximate location can't show which intersection or building. The location button doesn't fit because recording can start from a locked phone and must keep updating.
+
 **Accessibility:** not an accessibility tool. Purpose: app functionality. The app explains the use and asks for agreement before opening the setting.
 
 **Foreground services:** camera, microphone and location. "The user starts a video recording. It must continue when the screen locks, because stopping would lose evidence. A notification stays visible and the user can stop at any time."
