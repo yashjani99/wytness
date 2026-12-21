@@ -8,6 +8,7 @@ import android.os.Build
 import android.provider.ContactsContract
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -33,7 +34,7 @@ import java.io.File
     var step by remember { mutableIntStateOf(1) }
     fun next() { if (step == 5) { prefs.setupDone = true; done() } else step++ }
     BackHandler(step > 1) { step-- }
-    key(step) { Page {
+    key(step) { Column(Modifier.fillMaxSize()) { Box(Modifier.weight(1f)) { Page {
         Small("Step $step of 5")
         when (step) {
             1 -> { Text("Evidence nobody can quietly change.", style = MaterialTheme.typography.displaySmall); P("Wytness seals every few seconds of video the moment it’s filmed, so anyone can later check it’s untouched.")
@@ -43,6 +44,8 @@ import java.io.File
             4 -> { H("Keep a copy off your phone"); P("If your phone is taken or smashed, footage already uploaded is safe. Wytness only sees the folder it creates."); DrivePart(prefs) }
             5 -> { H("Who should know, and how to start fast"); ContactsPart(prefs); VolumePart(prefs); Small("Tip: add the Wytness widget to your home screen for one-tap recording.") }
         }
+    } }
+    Column(Modifier.padding(20.dp, 8.dp)) {
         Main(if (step == 1) "Set up in 2 minutes" else if (step == 5) "Finish setup" else "Continue") { next() }
         if (step in 2..4) TextButton({ next() }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Skip for now") }
     } }
@@ -74,7 +77,7 @@ import java.io.File
 }
 
 @Composable fun DrivePart(prefs: Prefs) {
-    val a = LocalContext.current as Activity; var on by remember { mutableStateOf(prefs.driveOn) }; var msg by remember { mutableStateOf<String?>(null) }; var mobile by remember { mutableStateOf(prefs.mobileData) }
+    val a = LocalActivity.current!!; var on by remember { mutableStateOf(prefs.driveOn) }; var msg by remember { mutableStateOf<String?>(null) }; var mobile by remember { mutableStateOf(prefs.mobileData) }
     fun set(ok: Boolean, why: String?) { on = ok; prefs.driveOn = ok; msg = if (ok) "Connected." else "Couldn’t connect. ${why ?: "Please try again."}"; if (ok) Sync.enqueue(a) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { set(it.resultCode == Activity.RESULT_OK && DriveAuth.finished(a, it.data), null) }
     if (on) Second("Turn off Drive uploads") { on = false; prefs.driveOn = false; msg = null }
@@ -113,7 +116,7 @@ import java.io.File
 }
 
 @Composable fun SettingsScreen(prefs: Prefs, back: () -> Unit) {
-    val c = LocalContext.current; var wipe by remember { mutableStateOf(false) }; var note by remember { mutableStateOf<String?>(null) }
+    val c = LocalActivity.current!!; var wipe by remember { mutableStateOf(false) }; var note by remember { mutableStateOf<String?>(null) }
     Page(back) {
         H("Settings"); ContactsPart(prefs); VolumePart(prefs); H2("Google Drive"); DrivePart(prefs); H2("Region"); CountryPicker(prefs); H2("Access"); Permissions()
         H2("Your data"); Second("Delete everything on this phone", danger = true) { wipe = true }; note?.let { Small(it, Ink) }
@@ -122,6 +125,6 @@ import java.io.File
     if (wipe) PinDialog(prefs, "This deletes every recording, contact and setting Wytness holds on this phone. Copies in Drive stay.", { wipe = false }) {
         wipe = false
         if (RecorderService.state.value.active) note = "Stop recording first."
-        else { for (r in RecorderService.recordings(c).listFiles().orEmpty()) r.deleteRecursively(); File(c.filesDir, "uploads").deleteRecursively(); File(c.cacheDir, "share").deleteRecursively(); prefs.clear(); (c as Activity).recreate() }
+        else { for (r in RecorderService.recordings(c).listFiles().orEmpty()) r.deleteRecursively(); File(c.filesDir, "uploads").deleteRecursively(); File(c.cacheDir, "share").deleteRecursively(); prefs.clear(); c.recreate() }
     }
 }

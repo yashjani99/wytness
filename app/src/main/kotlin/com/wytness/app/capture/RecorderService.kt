@@ -21,6 +21,7 @@ import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleService
 import com.wytness.app.BuildConfig
 import com.wytness.app.R
@@ -109,6 +110,7 @@ class RecorderService : LifecycleService() {
         private val audio: AudioEncoder?
         private val gl: GlPipe
         private var camera: ProcessCameraProvider? = null
+        private val mainRunner = ContextCompat.getMainExecutor(this@RecorderService)
 
         init {
             state.value = RecState(active = true, mode = mode, startedAt = SystemClock.elapsedRealtime(), folder = dir.name, audio = wantAudio)
@@ -148,10 +150,10 @@ class RecorderService : LifecycleService() {
                     val size = ResolutionSelector.Builder().setAspectRatioStrategy(AspectRatioStrategy.RATIO_16_9_FALLBACK_AUTO_STRATEGY)
                         .setResolutionStrategy(ResolutionStrategy(Size(1920, 1080), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER)).build()
                     val frames = Preview.Builder().setResolutionSelector(size).setTargetRotation(Surface.ROTATION_0).build()
-                    frames.setSurfaceProvider(mainExecutor) { req -> gl.cameraSurface(req.resolution.width, req.resolution.height) { s, done -> req.provideSurface(s, mainExecutor) { done() } } }
+                    frames.setSurfaceProvider(mainRunner) { req -> gl.cameraSurface(req.resolution.width, req.resolution.height) { s, done -> req.provideSurface(s, mainRunner) { done() } } }
                     p.unbindAll(); p.bindToLifecycle(this@RecorderService, CameraSelector.DEFAULT_BACK_CAMERA, frames)
                 }.onFailure(::fail)
-            }, mainExecutor)
+            }, mainRunner)
         }
 
         private fun watch() {
