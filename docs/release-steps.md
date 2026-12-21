@@ -1,16 +1,10 @@
 # Steps only Yash can do
 
-## 1. Google Drive (free, about 10 minutes)
-1. Open https://console.cloud.google.com/projectcreate and create a project named `Wytness`.
-2. Open https://console.cloud.google.com/apis/library/drive.googleapis.com, check the project is Wytness, press **Enable**.
-3. Open https://console.cloud.google.com/auth/overview, press **Get started**. App name `Wytness`, your email, audience **External**, finish.
-4. Under **Data access**, add the scope `https://www.googleapis.com/auth/drive.file`. No other scope.
-5. Under **Clients**, create a client: type **Android**, package `com.wytness.app`, SHA-1:
-   `07:07:20:A5:45:F6:9B:A6:94:92:C6:CE:6E:0A:18:6C:DD:24:D3:75` (test version)
-6. Create a second Android client, same package, SHA-1:
-   `F6:64:78:2B:FC:0D:1A:B9:0B:8C:D3:7B:6B:97:3C:E6:03:26:F3:71` (release version)
-7. Under **Audience**, add your own Google address as a test user. While the status is "Testing", Google disconnects the app after 7 days; choose **Publish app** before launch.
-8. Wait a few minutes, then press Connect Google Drive in Wytness. Nothing needs copying into the app.
+## 1. Google Drive: set up on 21 December 2026
+Google Cloud project `wytness-518406`: Drive API on, `drive.file` scope only, two Android clients (test and release), Yash as test user, **billing disabled so it cannot be charged**. Leave billing off.
+Still to do:
+1. In Wytness, press Connect Google Drive and check that an upload works. Google says new settings can take from 5 minutes to a few hours.
+2. Before launch, open **Audience** and choose **Publish app**. While the status is "Testing", only test users can connect and Google disconnects them after 7 days. The Branding page must be completed first.
 
 ## 2. Back up the release key
 Folder: `C:\Users\Owner\.wytness-release` (both files). Copy it somewhere safe and private, such as a password manager or an encrypted USB stick. If it is lost, the app can't be updated. If it leaks, someone else could sign fakes that pass as Wytness. Never put it in GitHub.
@@ -19,6 +13,7 @@ Folder: `C:\Users\Owner\.wytness-release` (both files). Copy it somewhere safe a
 https://yashjani99.github.io/wytness/ . To update it, push to `main`, then run "Publish website" under Actions.
 
 ## 4. Play Store
+- Saved in Play Console as drafts on 21 December 2026: store text, icon, feature graphic, category, contact details and 8 of 10 App content forms. Still open: content ratings (terms), data safety (check and save), phone screenshots, the app file.
 - Text to paste is in `docs/play-listing.md`.
 - Start with **Internal testing**, not production. Some personal accounts must also run a closed test with several testers before launch; Play Console says if yours does.
 - When creating the app, choose to **use your own app signing key** and give Play the release key. Otherwise Google signs with a different key and the checker will not recognise the app.
