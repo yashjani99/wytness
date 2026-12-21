@@ -2,7 +2,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 const at = p => new URL(p, import.meta.url), read = p => readFileSync(at(p), 'utf8');
 const release = process.argv.includes('--release'), c = JSON.parse(read('config.json'));
-const missing = ['siteUrl', 'contactEmail', 'responsiblePerson', 'effectiveDate'].filter(k => !c[k]);
+const missing = ['siteUrl', 'contactEmail', 'responsiblePerson', 'businessNumber', 'businessUrl', 'effectiveDate'].filter(k => !c[k]);
 if (release && missing.length) { console.error('Fill in site/config.json first: ' + missing.join(', ')); process.exit(1); }
 if (!existsSync(at('../checker/dist/index.html'))) { console.error('Build the checker first.'); process.exit(1); }
 const esc = s => String(s).replace(/[&<>"]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[x]);
@@ -18,7 +18,7 @@ const head = `<meta charset="utf-8">
   (base ? `\n<meta property="og:url" content="${esc(base)}"><meta property="og:image" content="${esc(base)}og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Wytness: video evidence nobody can quietly change"><meta name="twitter:card" content="summary_large_image">` : '');
 const nav = { en: ['How it works', 'Modes', 'Check a recording', 'Privacy', 'Download'], fr: ['Fonctionnement', 'Modes', 'Vérifier un enregistrement', 'Confidentialité', 'Télécharger'] };
 const header = l => `<header class="top"><div class="w"><a class="brand" href="index.html">${logo}Wytness</a><nav aria-label="${l === 'fr' ? 'Sections' : 'Main'}">${['index.html#how', 'index.html#modes', 'check/', l === 'fr' ? 'confidentialite.html' : 'privacy.html', 'index.html#download'].map((h, i) => `<a href="${h}">${nav[l][i]}</a>`).join('')}</nav></div></header>`;
-const footer = l => `<footer><div class="w"><span>© 2026 Wytness · ${l === 'fr' ? 'Conçu en Ontario, Canada' : 'Made in Ontario, Canada'}</span><span><a href="privacy.html">Privacy</a> · <a href="confidentialite.html" lang="fr">Confidentialité</a> · <a href="check/">${l === 'fr' ? 'Vérificateur' : 'Checker'}</a></span></div></footer>`;
+const footer = l => `<footer><div class="w"><span>© 2026 ${esc(c.responsiblePerson)} · ${l === 'fr' ? 'Conçu en Ontario, Canada' : 'Made in Ontario, Canada'}</span><span><a href="privacy.html">Privacy</a> · <a href="confidentialite.html" lang="fr">Confidentialité</a> · <a href="check/">${l === 'fr' ? 'Vérificateur' : 'Checker'}</a></span></div></footer>`;
 const modes = JSON.parse(read('../app/src/main/assets/modes.json')).map(m => `<div class="item"><h3>${esc(m.name)}</h3><p>${esc(m.about)}</p></div>`).join('\n');
 const fallback = /CONDUCT = "([^"]+)"/.exec(read('../app/src/main/kotlin/com/wytness/app/rights/Rights.kt'))[1];
 const boxes = [
@@ -27,8 +27,8 @@ const boxes = [
 ].filter(Boolean);
 const download = boxes.length ? `<div class="grid">${boxes.join('')}</div>` : '<p class="lede">Wytness isn’t out yet. The download will appear here at launch. An iPhone version comes later.</p>';
 const text = {
-  en: { draft: '<p class="draft">Draft. Not yet in effect: contact details and a legal review are still to come.</p>', effective: d => d ? `In effect from ${esc(d)}` : 'No effective date yet', contact: () => c.contactEmail ? `${esc(c.responsiblePerson.en)}, responsible for privacy at Wytness: <a href="mailto:${esc(c.contactEmail)}">${esc(c.contactEmail)}</a>` : 'Contact details will be added before launch.' },
-  fr: { draft: '<p class="draft">Ébauche. Pas encore en vigueur : les coordonnées et une révision juridique restent à venir.</p>', effective: d => d ? `En vigueur à compter du ${esc(d)}` : 'Pas encore de date d’entrée en vigueur', contact: () => c.contactEmail ? `${esc(c.responsiblePerson.fr)}, responsable de la protection des renseignements personnels chez Wytness : <a href="mailto:${esc(c.contactEmail)}">${esc(c.contactEmail)}</a>` : 'Les coordonnées seront ajoutées avant le lancement.' },
+  en: { draft: '<p class="draft">Draft. Not yet in effect: contact details and a legal review are still to come.</p>', effective: d => d ? `In effect from ${esc(d)}` : 'No effective date yet', contact: () => c.contactEmail ? `${esc(c.responsiblePerson)}, responsible for privacy at Wytness: <a href="mailto:${esc(c.contactEmail)}">${esc(c.contactEmail)}</a></p><p>Wytness is made by <a href="${esc(c.businessUrl)}">${esc(c.responsiblePerson)}</a>, a registered sole proprietorship in Ontario, Canada (Ontario Business Number ${esc(c.businessNumber)}).` : 'Contact details will be added before launch.' },
+  fr: { draft: '<p class="draft">Ébauche. Pas encore en vigueur : les coordonnées et une révision juridique restent à venir.</p>', effective: d => d ? `En vigueur à compter du ${esc(d)}` : 'Pas encore de date d’entrée en vigueur', contact: () => c.contactEmail ? `${esc(c.responsiblePerson)}, responsable de la protection des renseignements personnels chez Wytness : <a href="mailto:${esc(c.contactEmail)}">${esc(c.contactEmail)}</a></p><p>Wytness est conçu par <a href="${esc(c.businessUrl)}">${esc(c.responsiblePerson)}</a>, entreprise individuelle enregistrée en Ontario, au Canada (numéro d’entreprise de l’Ontario : ${esc(c.businessNumber)}).` : 'Les coordonnées seront ajoutées avant le lancement.' },
 };
 rmSync(at('dist'), { recursive: true, force: true }); mkdirSync(at('dist/check'), { recursive: true });
 for (const f of ['fonts', 'images', 'style.css']) cpSync(at('src/' + f), at(f === 'images' ? 'dist' : 'dist/' + f), { recursive: true });
