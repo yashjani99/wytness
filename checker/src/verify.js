@@ -86,7 +86,7 @@ export async function verify(files, policy, { online = true, progress = () => {}
   return {
     verdict, chunks: count, bad: [...bad].sort((a, b) => a - b), missing: [...missing].sort((a, b) => a - b), problems, origin,
     times: await timestamps(files, good, files_ === 'tampered', online, fetcher),
-    info: { id: start.m.get('recording_id'), startedAt: start.m.get('started_at'), endedAt: endOk ? end.m.get('ended_at') : null, mode: start.m.get('mode'), device: start.m.get('device'), app: start.m.get('app_version'), durationMs, gps: gps && { lat: gps.get('lat'), lon: gps.get('lon') } },
+    info: { id: start.m.get('recording_id'), startedAt: start.m.get('started_at'), endedAt: endOk ? end.m.get('ended_at') : null, mode: start.m.get('mode'), device: start.m.get('device'), app: start.m.get('app_version'), durationMs, gps: gps && { lat: gps.get('lat'), lon: gps.get('lon'), simulated: gps.get('simulated') === true } },
   };
 }
 
@@ -131,6 +131,7 @@ export function explain(r) {
   const notes = [];
   if (r.origin) notes.push(r.origin.proven ? `Signed by a key locked in the phone’s ${r.origin.level}.` : r.origin.reasons.join(' '));
   if (r.origin?.development) notes.push('Made with a test build of Wytness, not the public release.');
+  if (r.info?.gps?.simulated) notes.push('The phone reported a simulated location, so don’t rely on the place.');
   const t = r.times;
   if (t && r.verdict !== 'tampered') {
     if (t.confirmed) notes.push(`Public timestamp: ${t.name === 'end' || (!t.whole && t.name === lastName(r)) ? 'everything here' : t.name === 'start' ? 'the start record' : `pieces 1 to ${Number(t.name.slice(6)) + 1} of ${r.chunks}`} existed by ${t.confirmed.slice(0, 16).replace('T', ' ')} UTC.`);

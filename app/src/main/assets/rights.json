@@ -1,0 +1,221 @@
+{
+ "note": "A card is shown ONLY when reviewed_by and reviewed_on are both filled in by a real legal review. Until then the app shows the fallback.",
+ "cards": [
+  {
+   "code": "CA",
+   "name": "Canada",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "title": null,
+   "basis": [],
+   "limits": null
+  },
+  {
+   "code": "US",
+   "name": "United States",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "title": null,
+   "basis": [],
+   "limits": null
+  },
+  {
+   "code": "IN",
+   "name": "India",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "title": null,
+   "basis": [],
+   "limits": null
+  },
+  {
+   "code": "DE",
+   "name": "Germany",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "title": null,
+   "basis": [],
+   "limits": null
+  },
+  {
+   "code": "GB",
+   "name": "United Kingdom",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "title": null,
+   "basis": [],
+   "limits": null
+  },
+  {
+   "code": "FR",
+   "name": "France",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "title": null,
+   "basis": [],
+   "limits": null
+  },
+  {
+   "code": "CN",
+   "name": "China",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "title": null,
+   "basis": [],
+   "limits": null
+  },
+  {
+   "code": "ID",
+   "name": "Indonesia",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "title": null,
+   "basis": [],
+   "limits": null
+  },
+  {
+   "code": "PK",
+   "name": "Pakistan",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "title": null,
+   "basis": [],
+   "limits": null
+  },
+  {
+   "code": "NG",
+   "name": "Nigeria",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "title": null,
+   "basis": [],
+   "limits": null
+  },
+  {
+   "code": "BR",
+   "name": "Brazil",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "title": null,
+   "basis": [],
+   "limits": null
+  },
+  {
+   "code": "BD",
+   "name": "Bangladesh",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "title": null,
+   "basis": [],
+   "limits": null
+  },
+  {
+   "code": "RU",
+   "name": "Russia",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "title": null,
+   "basis": [],
+   "limits": null
+  },
+  {
+   "code": "ET",
+   "name": "Ethiopia",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "title": null,
+   "basis": [],
+   "limits": null
+  },
+  {
+   "code": "MX",
+   "name": "Mexico",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "title": null,
+   "basis": [],
+   "limits": null
+  },
+  {
+   "code": "JP",
+   "name": "Japan",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "title": null,
+   "basis": [],
+   "limits": null
+  },
+  {
+   "code": "EG",
+   "name": "Egypt",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "title": null,
+   "basis": [],
+   "limits": null
+  },
+  {
+   "code": "PH",
+   "name": "Philippines",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "title": null,
+   "basis": [],
+   "limits": null
+  },
+  {
+   "code": "CD",
+   "name": "DR Congo",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "title": null,
+   "basis": [],
+   "limits": null
+  },
+  {
+   "code": "VN",
+   "name": "Vietnam",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "title": null,
+   "basis": [],
+   "limits": null
+  },
+  {
+   "code": "IR",
+   "name": "Iran",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "title": null,
+   "basis": [],
+   "limits": null
+  },
+  {
+   "code": "TR",
+   "name": "Türkiye",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "title": null,
+   "basis": [],
+   "limits": null
+  },
+  {
+   "code": "TH",
+   "name": "Thailand",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "title": null,
+   "basis": [],
+   "limits": null
+  },
+  {
+   "code": "XX",
+   "name": "Other country",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "title": null,
+   "basis": [],
+   "limits": null
+  }
+ ]
+}

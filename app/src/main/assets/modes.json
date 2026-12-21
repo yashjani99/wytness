@@ -1,0 +1,114 @@
+[
+ {
+  "id": "quick",
+  "name": "Quick Record",
+  "about": "One tap, records everything.",
+  "steps": [],
+  "alerts": false,
+  "sound_notice": false
+ },
+ {
+  "id": "safety",
+  "name": "Safety",
+  "about": "Texts your trusted contacts and records.",
+  "steps": [],
+  "alerts": true,
+  "sound_notice": true
+ },
+ {
+  "id": "car",
+  "name": "Car accident",
+  "about": "Cars, plates, damage, the road.",
+  "steps": [
+   "Walk all the way round each car.",
+   "Close-ups of all damage.",
+   "Every number plate.",
+   "The other driver’s licence and insurance.",
+   "The road, signs and traffic lights.",
+   "Say what happened in your own words: who, where, when."
+  ],
+  "alerts": false,
+  "sound_notice": false
+ },
+ {
+  "id": "witness",
+  "name": "Witness",
+  "about": "Capture what you saw.",
+  "steps": [
+   "Film the whole scene.",
+   "Say what happened in your own words: who, where, when."
+  ],
+  "alerts": false,
+  "sound_notice": false
+ },
+ {
+  "id": "rental",
+  "name": "Rental walkthrough",
+  "about": "Room by room, moving in or out.",
+  "steps": [
+   "Start at the front door and say the address.",
+   "Each room: walls, floor, ceiling, windows.",
+   "Every appliance, switched on.",
+   "Meter readings.",
+   "Any damage, up close."
+  ],
+  "alerts": false,
+  "sound_notice": false
+ },
+ {
+  "id": "handover",
+  "name": "Handover",
+  "about": "Condition of something sold or returned.",
+  "steps": [
+   "All sides of the item.",
+   "Serial number or identifying marks.",
+   "Show it working.",
+   "Any marks or damage, up close."
+  ],
+  "alerts": false,
+  "sound_notice": false
+ },
+ {
+  "id": "dashcam",
+  "name": "Dashcam",
+  "about": "Records while mounted. Needs power.",
+  "steps": [],
+  "alerts": false,
+  "sound_notice": false
+ },
+ {
+  "id": "unboxing",
+  "name": "Unboxing",
+  "about": "Prove a parcel arrived broken or empty.",
+  "steps": [
+   "The sealed parcel, all sides.",
+   "The shipping label.",
+   "Open it without stopping the video.",
+   "Everything inside, and any damage."
+  ],
+  "alerts": false,
+  "sound_notice": false
+ },
+ {
+  "id": "workplace",
+  "name": "Workplace incident",
+  "about": "Scene, hazard, injury and statement.",
+  "steps": [
+   "The whole scene.",
+   "The hazard, up close.",
+   "Any injury, if the person agrees.",
+   "Equipment involved.",
+   "Say what happened in your own words: who, where, when."
+  ],
+  "alerts": false,
+  "sound_notice": false
+ },
+ {
+  "id": "police",
+  "name": "Police stop",
+  "about": "Records calmly, with the rights card close.",
+  "steps": [],
+  "alerts": false,
+  "sound_notice": true
+ }
+]

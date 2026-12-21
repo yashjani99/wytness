@@ -71,6 +71,7 @@ class AudioEncoder(onSample: (Sample) -> Unit, onFormat: (MediaFormat) -> Unit, 
         while (true) {
             val stop = !running
             val n = if (stop) 0 else mic.read(buf, 0, buf.size)
+            if (RecorderService.muted) buf.fill(0)
             check(n >= 0) { "microphone error $n" }
             val ns = if (mic.getTimestamp(ts, AudioTimestamp.TIMEBASE_MONOTONIC) == AudioRecord.SUCCESS && ts.nanoTime > 0) ts.nanoTime + (frames - ts.framePosition) * 1_000_000_000L / RATE
                 else System.nanoTime() - n / 2 * 1_000_000_000L / RATE

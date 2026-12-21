@@ -1,13 +1,43 @@
 package com.wytness.app
 
-import android.Manifest
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import com.wytness.app.ui.*
 
 class MainActivity : ComponentActivity() {
-    override fun onCreate(b: Bundle?) { super.onCreate(b)
-        requestPermissions(arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO, Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.POST_NOTIFICATIONS), 1)
-        setContent { Button({ startActivity(RecordActivity.intent(this)) }) { Text("Record") } } }
+    override fun onCreate(b: Bundle?) {
+        super.onCreate(b); enableEdgeToEdge()
+        val prefs = Prefs(this)
+        setContent { WytnessTheme { App(prefs) } }
+    }
+}
+
+@Composable private fun App(prefs: Prefs) {
+    var setup by remember { mutableStateOf(!prefs.setupDone) }
+    var screen by remember { mutableStateOf<Screen>(Screen.Home) }
+    BackHandler(!setup && screen != Screen.Home) { screen = if (screen is Screen.Detail) Screen.Library else Screen.Home }
+    Scaffold(bottomBar = {
+        if (!setup) NavigationBar(containerColor = Panel) {
+            for ((s, t, i) in listOf(Triple(Screen.Home, "Record", "●"), Triple(Screen.Library, "Library", "▤")))
+                NavigationBarItem(screen == s || (s == Screen.Library && screen is Screen.Detail), { screen = s }, { Text(i, Modifier.clearAndSetSemantics { }) }, label = { Text(t) })
+        }
+    }) { pad ->
+        Box(Modifier.padding(pad).consumeWindowInsets(pad)) {
+            if (setup) Setup(prefs) { setup = false }
+            else when (val s = screen) {
+                Screen.Home -> Home(prefs) { screen = it }
+                Screen.Library -> Library(prefs) { screen = Screen.Detail(it) }
+                Screen.Settings -> SettingsScreen(prefs) { screen = Screen.Home }
+                is Screen.Detail -> Detail(s.recording, prefs) { screen = Screen.Library }
+            }
+        }
+    }
 }

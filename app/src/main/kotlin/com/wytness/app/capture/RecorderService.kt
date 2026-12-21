@@ -25,6 +25,8 @@ import androidx.lifecycle.LifecycleService
 import com.wytness.app.BuildConfig
 import com.wytness.app.R
 import com.wytness.app.RecordActivity
+import com.wytness.app.alerts.Alerts
+import com.wytness.app.modes.Modes
 import com.wytness.seal.Mark
 import com.wytness.seal.RecordNames
 import com.wytness.seal.RecordingSealer
@@ -39,7 +41,7 @@ import java.util.UUID
 
 data class RecState(
     val active: Boolean = false, val stopping: Boolean = false, val mode: String = "quick", val startedAt: Long = 0, val firstFrameMs: Long? = null,
-    val sealed: Int = 0, val gps: Boolean = false, val audio: Boolean = false, val problem: String? = null, val folder: String? = null, val finished: String? = null,
+    val sealed: Int = 0, val gps: Boolean = false, val audio: Boolean = false, val muted: Boolean = false, val problem: String? = null, val folder: String? = null, val finished: String? = null,
 )
 
 fun has(c: Context, p: String) = c.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
@@ -131,6 +133,8 @@ class RecorderService : LifecycleService() {
             pipe = gl; preview?.let { (s, w, h) -> gl.setPreview(s, w, h) }
             log.start()
             openCamera()
+            muted = false
+            if (Modes.get(this@RecorderService, mode).alerts) Alerts.recordingStarted(applicationContext, dir) else Alerts.status.value = null
             main.postDelayed(::watch, 1000)
         }
 
@@ -158,6 +162,7 @@ class RecorderService : LifecycleService() {
             main.postDelayed(::watch, 1000)
         }
 
+        fun fix() = log.fix()
         fun addMark(kind: String) { val now = System.nanoTime() / 1000; seal.post { marks += now to kind } }
 
         private fun sealPiece(p: Piece) {
@@ -214,6 +219,10 @@ class RecorderService : LifecycleService() {
         fun recordings(c: Context) = File(c.filesDir, "recordings").apply { mkdirs() }
         fun start(c: Context, mode: String, tapped: Long) { c.startForegroundService(Intent(c, RecorderService::class.java).setAction(START).putExtra(MODE, mode).putExtra(TAPPED, tapped)) }
         fun stop(c: Context) { c.startService(Intent(c, RecorderService::class.java).setAction(STOP)) }
+        fun lastFix() = current?.fix()
+        /** Video only: sound is replaced with silence, and the switch is noted in the sealed record. */
+        @Volatile var muted = false; private set
+        fun setMuted(on: Boolean) { muted = on; mark(if (on) "sound_off" else "sound_on"); state.update { it.copy(muted = on) } }
         fun mark(kind: String) { current?.addMark(kind) }
         fun setPreview(s: Surface?, w: Int, h: Int) { preview = s?.let { Triple(it, w, h) }; pipe?.setPreview(s, w, h) }
     }

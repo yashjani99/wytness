@@ -38,6 +38,6 @@ class RecordActivity : ComponentActivity() {
 
     companion object {
         const val MODE = "mode"; private const val TAPPED = "tapped"
-        fun intent(c: Context, mode: String = "quick") = Intent(c, RecordActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra(MODE, mode).putExtra(TAPPED, SystemClock.elapsedRealtime())
+        fun intent(c: Context, mode: String = "quick", stamp: Boolean = true) = Intent(c, RecordActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra(MODE, mode).apply { if (stamp) putExtra(TAPPED, SystemClock.elapsedRealtime()) }
     }
 }
